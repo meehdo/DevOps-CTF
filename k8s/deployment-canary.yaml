@@ -4,7 +4,7 @@ metadata:
   name: scoreboard-canary
   namespace: scoreboard
 spec:
-  replicas: 3
+  replicas: 1
   selector:
     matchLabels:
       app: scoreboard
