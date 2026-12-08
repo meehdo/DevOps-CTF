@@ -23,6 +23,8 @@
 
 # Exercise 1
 
+![](screenshots/TP5/partA1.png)
+
 ### (a) In which direction does the connection go?
 
 **Answer:**
@@ -50,20 +52,14 @@ With the push method, anyone who steals the GitHub secret can control the cluste
 
 # Exercise 2
 
-```
-$ kubectl -n scoreboard scale deploy/scoreboard --replicas=5
-NAME         READY   UP-TO-DATE   AVAILABLE   AGE
-scoreboard   1/5     5            1           129m
---- after 20 s
-NAME         READY   UP-TO-DATE   AVAILABLE   AGE
-scoreboard   1/1     1            1           130m
-```
+![](screenshots/TP5/partB1.png)
 
 ### (a) How many replicas are there after 20 seconds?
 
 **Answer:**
 
-1 replica. It went back to the number in Git.
+3 replicas. Just after the command we see `3/5` (Kubernetes starts 2 new pods), but after 20 seconds it is back to `3/3`:
+the number written in Git (`replicas: 3`, from Part D of the first run).
 
 ### (b) Which setting causes this?
 
@@ -90,14 +86,9 @@ This way the fix stays, and everybody can see it in the history.
 
 # Exercise 3
 
-```
-$ (200 requests to /scoreboard)
-ok=156 err=44
-
-$ curl -s localhost:8080/metrics | grep 'requests_total{.*/scoreboard'
-scoreboard_http_requests_total{method="GET",route="/scoreboard",status="2xx"} 156.0
-scoreboard_http_requests_total{method="GET",route="/scoreboard",status="5xx"} 44.0
-```
+![](screenshots/TP5/partC1.png)
+![](screenshots/TP5/partC2.png)
+![](screenshots/TP5/partC3.png)
 
 ### (a) How many minutes of total failure does the objective (99.5 % over 30 days) allow?
 
@@ -110,15 +101,16 @@ We can fail 0.5 % of the time: 43 200 × 0.005 = **216 minutes** (3 hours 36 min
 
 **Answer:**
 
-44 / 200 = **0.22** (22 %). It is very close to 0.2.
+38 / 200 = **0.19** (19 %). It is very close to 0.2.
 It is not exactly 0.2 because each request fails by chance (20 % chance each time). With only 200 requests, a small difference is normal.
+(The `/metrics` line shows only the pod that answered the `curl`: 15 errors out of 80 = 0.19 too.)
 
 ### (c) With this ratio, how many hours does it take to spend the budget of the whole month?
 
 **Answer:**
 
-The budget is 216 minutes of *total* failure. With 22 % of errors, we spend it 0.22 times as fast:
-216 / 0.22 ≈ 982 minutes ≈ **16.4 hours**.
+The budget is 216 minutes of *total* failure. With 19 % of errors, we spend it 0.19 times as fast:
+216 / 0.19 ≈ 1 137 minutes ≈ **19 hours**.
 (With exactly 0.2 it would be 216 / 0.2 = 1 080 minutes = 18 hours.)
 So the budget of a full month is gone in less than one day.
 
@@ -171,24 +163,20 @@ sum(rate(scoreboard_http_requests_total{route="/scoreboard"}[1h]))
 
 # Exercise 5
 
-```
-$ kubectl -n scoreboard get pods -L track
-NAME                                 READY   STATUS    RESTARTS   AGE   TRACK
-scoreboard-7d988754df-86gp8          1/1     Running   0          84s
-scoreboard-7d988754df-c7shf          1/1     Running   0          13s
-scoreboard-7d988754df-qwlt7          1/1     Running   0          12s
-scoreboard-canary-5bd4fbb797-nnnnf   1/1     Running   0          13s   canary
+![](screenshots/TP5/partD1.png)
 
-$ (20 requests to /version) | sort | uniq -c
-  13 decay
-   7 static
-```
+> In the first try the canary file was copied from `deployment.yaml`, which already had `replicas: 3`, so 3 canary pods started.
+> We fixed it with one more commit (`deploy: canary runs 1 replica`): 3 normal pods and 1 canary, as the lab asks.
+
+![](screenshots/TP5/partD1b.png)
+![](screenshots/TP5/partD2.png)
+![](screenshots/TP5/partD3.png)
 
 ### (a) How are the 20 answers distributed?
 
 **Answer:**
 
-**13 decay** and **7 static**.
+**16 decay** and **4 static**.
 
 ### (b) What decided this ratio?
 
@@ -196,7 +184,7 @@ $ (20 requests to /version) | sort | uniq -c
 
 The number of pods. The Service sends traffic to every pod with the label `app: scoreboard`, more or less at random.
 There are 3 normal pods and 1 canary pod, so the canary gets about 1 request out of 4 (25 %, so about 5 out of 20).
-We got 7 because 20 requests is a small number, so chance plays a role.
+We got 4 because 20 requests is a small number, so chance plays a role.
 
 ### (c) What change sends about 10 % of the traffic to the canary?
 
