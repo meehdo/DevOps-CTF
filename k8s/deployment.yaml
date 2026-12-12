@@ -19,7 +19,7 @@ spec:
         fsGroup: 10001
       containers:
         - name: app
-          image: ghcr.io/meehdo/devops-ctf:20bb412310f3205a85791be627a6febe2ac0ba2d
+          image: ghcr.io/meehdo/devops-ctf@sha256:94cdc4390fc987f1e56524ae0b54a7d21275b32cf78b15a1445bf9ca46511ec8
           ports:
             - name: http
               containerPort: 8000
