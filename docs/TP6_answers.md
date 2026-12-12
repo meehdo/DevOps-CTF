@@ -19,7 +19,7 @@
 
 **Answer:**
 
-125, 126, and 22.
+125, 126, and 7.
 
 ### (b) Compare a dependency manifest against an SBOM, and explain the difference between Python packages and operating-system packages.
 
@@ -143,8 +143,9 @@ gh run list --workflow=ci.yml --branch=main --limit 50 --json conclusion --jq '.
 ### (b) What cannot be measured honestly from this history, and what to record instead
 
 **Answer:**
-
-Lead time and time to restore: Git timestamps only show commit time, not Argo CD sync or real user impact. Record PR/merge times, Argo CD sync and health times, and real incident start and recovery times.
+Lead time for changes.
+The deploy branch history only has the deploy commit time, not when the change was first committed or merged, nor when it was running in the cluster.
+The commit/merge timestamp AND the Argo CD sync timestamp for each change should be recorded.
 
 ### (c) Two ways a team can deploy more often and make software worse
 
